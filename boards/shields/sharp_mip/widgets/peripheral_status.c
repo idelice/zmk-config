@@ -21,9 +21,9 @@ LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 #include <zmk/usb.h>
 #include <zmk/ble.h>
 
-#include "peripheral_status.h"
+#include <zmk/lsync.h>
 
-LV_IMG_DECLARE(itachi);
+#include "peripheral_status.h"
 
 static sys_slist_t widgets = SYS_SLIST_STATIC_INIT(&widgets);
 
@@ -107,12 +107,56 @@ ZMK_DISPLAY_WIDGET_LISTENER(widget_peripheral_status, struct peripheral_status_s
 ZMK_SUBSCRIPTION(widget_peripheral_status, zmk_split_peripheral_status_changed);
 
 #ifdef CONFIG_SHARP_MIP_ROTATE_180 // sets positions for default and flipped canvases
-int art_pos = 20;
 int top_pos = 0;
 #else
-int art_pos = 0;
 int top_pos = 92;
 #endif
+
+struct layer_status_state {
+    uint8_t layer;
+};
+
+static const char *const layer_names[] = {"QWERTY", "NUMBER", "SYMBOL", "GAMING",
+                                          "AERO",   "EXTRA3", "EXTRA4", "EXTRA5", "EXTRA6"};
+
+static void draw_layer(struct zmk_widget_status *widget, uint8_t layer) {
+    lv_obj_t *canvas = widget->layer_canvas;
+
+    lv_draw_rect_dsc_t bg_dsc;
+    init_rect_dsc(&bg_dsc, LVGL_BACKGROUND);
+    lv_canvas_draw_rect(canvas, 0, 0, CANVAS_SIZE, CANVAS_SIZE, &bg_dsc);
+
+    lv_draw_label_dsc_t label_dsc;
+    init_label_dsc(&label_dsc, LVGL_FOREGROUND, &lv_font_montserrat_16, LV_TEXT_ALIGN_CENTER);
+
+    const char *text = layer < ARRAY_SIZE(layer_names) ? layer_names[layer] : "?";
+    lv_canvas_draw_text(canvas, 0, 0, CANVAS_SIZE, &label_dsc, text);
+
+    rotate_canvas(canvas, widget->cbuf_layer);
+}
+
+static void set_layer(struct zmk_widget_status *widget, struct layer_status_state state) {
+    draw_layer(widget, state.layer);
+}
+
+static void layer_update_cb(struct layer_status_state state) {
+    struct zmk_widget_status *widget;
+    SYS_SLIST_FOR_EACH_CONTAINER(&widgets, widget, node) { set_layer(widget, state); }
+}
+
+static struct layer_status_state layer_get_state(const zmk_event_t *eh) {
+    /* The display listener calls this with a NULL event during init. */
+    if (eh == NULL) {
+        return (struct layer_status_state){.layer = 0};
+    }
+
+    const struct zmk_lsync_state_changed *ev = as_zmk_lsync_state_changed(eh);
+    return (struct layer_status_state){.layer = ev ? ev->layer : 0};
+}
+
+ZMK_DISPLAY_WIDGET_LISTENER(widget_layer, struct layer_status_state, layer_update_cb,
+                            layer_get_state)
+ZMK_SUBSCRIPTION(widget_layer, zmk_lsync_state_changed);
 
 int zmk_widget_status_init(struct zmk_widget_status *widget, lv_obj_t *parent) {
     widget->obj = lv_obj_create(parent);
@@ -121,13 +165,16 @@ int zmk_widget_status_init(struct zmk_widget_status *widget, lv_obj_t *parent) {
     lv_obj_align(top, LV_ALIGN_TOP_LEFT, top_pos, 0);
     lv_canvas_set_buffer(top, widget->cbuf, CANVAS_SIZE, CANVAS_SIZE, LV_IMG_CF_TRUE_COLOR);
 
-    lv_obj_t *art = lv_img_create(widget->obj);
-    lv_img_set_src(art, &itachi);
-    lv_obj_align(art, LV_ALIGN_TOP_LEFT, art_pos, 0);
+    widget->layer_canvas = lv_canvas_create(widget->obj);
+    lv_obj_align(widget->layer_canvas, LV_ALIGN_TOP_LEFT, 0, 0);
+    lv_canvas_set_buffer(widget->layer_canvas, widget->cbuf_layer, CANVAS_SIZE, CANVAS_SIZE,
+                         LV_IMG_CF_TRUE_COLOR);
+    draw_layer(widget, 0);
 
     sys_slist_append(&widgets, &widget->node);
     widget_battery_status_init();
     widget_peripheral_status_init();
+    widget_layer_init();
 
     return 0;
 }

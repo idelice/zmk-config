@@ -19,6 +19,11 @@ include:
     cmake-args: -DCONFIG_ZMK_SPLIT_ROLE_CENTRAL=n
     artifact-name: corne_choc_pro_bt_right
 
+  # Same left half, but as the split central, for use without the dongle.
+  - board: corne_choc_pro_left
+    shield: sharp_mip
+    artifact-name: corne_choc_pro_left_standalone
+
   # USB dongle: split central with no keys of its own.
   - board: seeeduino_xiao_ble
     shield: corne_choc_pro_dongle
