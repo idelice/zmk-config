@@ -9,14 +9,16 @@
 # entries were removed to keep the matrix small.
 ---
 include:
-  # Both halves become peripherals of the dongle.
+  # Both halves become peripherals of the dongle. Two bond slots let them stay
+  # bonded to the standalone left half as well, so switching between the dongle
+  # and standalone mode does not need a settings reset.
   - board: corne_choc_pro_left
     shield: sharp_mip
-    cmake-args: -DCONFIG_ZMK_SPLIT_ROLE_CENTRAL=n
+    cmake-args: -DCONFIG_ZMK_SPLIT_ROLE_CENTRAL=n -DCONFIG_BT_MAX_PAIRED=2
     artifact-name: corne_choc_pro_bt_left
   - board: corne_choc_pro_right
     shield: sharp_mip
-    cmake-args: -DCONFIG_ZMK_SPLIT_ROLE_CENTRAL=n
+    cmake-args: -DCONFIG_ZMK_SPLIT_ROLE_CENTRAL=n -DCONFIG_BT_MAX_PAIRED=2
     artifact-name: corne_choc_pro_bt_right
 
   # Same left half, but as the split central, for use without the dongle.
