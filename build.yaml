@@ -9,15 +9,22 @@
 # entries were removed to keep the matrix small.
 ---
 include:
+  # Both halves become peripherals of the dongle.
   - board: corne_choc_pro_left
-    snippet: studio-rpc-usb-uart
     shield: sharp_mip
-    cmake-args: -DCONFIG_ZMK_STUDIO=y
+    cmake-args: -DCONFIG_ZMK_SPLIT_ROLE_CENTRAL=n
     artifact-name: corne_choc_pro_bt_left
   - board: corne_choc_pro_right
     shield: sharp_mip
-    snippet: studio-rpc-usb-uart
+    cmake-args: -DCONFIG_ZMK_SPLIT_ROLE_CENTRAL=n
     artifact-name: corne_choc_pro_bt_right
+
+  # USB dongle: split central with no keys of its own.
+  - board: seeeduino_xiao_ble
+    shield: corne_choc_pro_dongle
+    snippet: studio-rpc-usb-uart
+    cmake-args: -DCONFIG_ZMK_STUDIO=y -DCONFIG_ZMK_SLEEP=n
+    artifact-name: corne_choc_pro_dongle
 
   # Recovery images: flash only to wipe settings or recover pairing.
   - board: corne_choc_pro_left
@@ -26,3 +33,5 @@ include:
   - board: corne_choc_pro_right
     shield: settings_reset
     snippet: studio-rpc-usb-uart
+  - board: seeeduino_xiao_ble
+    shield: settings_reset
