@@ -14,11 +14,11 @@ include:
   # and standalone mode does not need a settings reset.
   - board: corne_choc_pro_left
     shield: sharp_mip
-    cmake-args: -DCONFIG_ZMK_SPLIT_ROLE_CENTRAL=n -DCONFIG_BT_MAX_PAIRED=2
+    cmake-args: -DCONFIG_ZMK_SPLIT_ROLE_CENTRAL=n -DCONFIG_BT_MAX_PAIRED=2 -DCONFIG_ZMK_STUDIO=n
     artifact-name: corne_choc_pro_bt_left
   - board: corne_choc_pro_right
     shield: sharp_mip
-    cmake-args: -DCONFIG_ZMK_SPLIT_ROLE_CENTRAL=n -DCONFIG_BT_MAX_PAIRED=2
+    cmake-args: -DCONFIG_ZMK_SPLIT_ROLE_CENTRAL=n -DCONFIG_BT_MAX_PAIRED=2 -DCONFIG_ZMK_STUDIO=n
     artifact-name: corne_choc_pro_bt_right
 
   # Same left half, but as the split central, for use without the dongle.
