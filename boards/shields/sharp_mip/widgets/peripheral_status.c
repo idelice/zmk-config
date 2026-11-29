@@ -25,6 +25,10 @@ LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 
 #include "peripheral_status.h"
 
+#ifdef CONFIG_BOARD_CORNE_CHOC_PRO_RIGHT
+LV_IMG_DECLARE(itachi);
+#endif
+
 static sys_slist_t widgets = SYS_SLIST_STATIC_INIT(&widgets);
 
 struct peripheral_status_state {
@@ -112,6 +116,8 @@ int top_pos = 0;
 int top_pos = 92;
 #endif
 
+#ifndef CONFIG_BOARD_CORNE_CHOC_PRO_RIGHT
+
 struct layer_status_state {
     uint8_t layer;
 };
@@ -127,7 +133,7 @@ static void draw_layer(struct zmk_widget_status *widget, uint8_t layer) {
     lv_canvas_draw_rect(canvas, 0, 0, CANVAS_SIZE, CANVAS_SIZE, &bg_dsc);
 
     lv_draw_label_dsc_t label_dsc;
-    init_label_dsc(&label_dsc, LVGL_FOREGROUND, &lv_font_montserrat_16, LV_TEXT_ALIGN_CENTER);
+    init_label_dsc(&label_dsc, LVGL_FOREGROUND, &lv_font_montserrat_14, LV_TEXT_ALIGN_CENTER);
 
     const char *text = layer < ARRAY_SIZE(layer_names) ? layer_names[layer] : "?";
     lv_canvas_draw_text(canvas, 0, 0, CANVAS_SIZE, &label_dsc, text);
@@ -158,6 +164,8 @@ ZMK_DISPLAY_WIDGET_LISTENER(widget_layer, struct layer_status_state, layer_updat
                             layer_get_state)
 ZMK_SUBSCRIPTION(widget_layer, zmk_lsync_state_changed);
 
+#endif /* CONFIG_BOARD_CORNE_CHOC_PRO_RIGHT */
+
 int zmk_widget_status_init(struct zmk_widget_status *widget, lv_obj_t *parent) {
     widget->obj = lv_obj_create(parent);
     lv_obj_set_size(widget->obj, 160, 68);
@@ -165,16 +173,24 @@ int zmk_widget_status_init(struct zmk_widget_status *widget, lv_obj_t *parent) {
     lv_obj_align(top, LV_ALIGN_TOP_LEFT, top_pos, 0);
     lv_canvas_set_buffer(top, widget->cbuf, CANVAS_SIZE, CANVAS_SIZE, LV_IMG_CF_TRUE_COLOR);
 
+#ifdef CONFIG_BOARD_CORNE_CHOC_PRO_RIGHT
+    lv_obj_t *art = lv_img_create(widget->obj);
+    lv_img_set_src(art, &itachi);
+    lv_obj_align(art, LV_ALIGN_TOP_LEFT, 0, 0);
+#else
     widget->layer_canvas = lv_canvas_create(widget->obj);
     lv_obj_align(widget->layer_canvas, LV_ALIGN_TOP_LEFT, 0, 0);
     lv_canvas_set_buffer(widget->layer_canvas, widget->cbuf_layer, CANVAS_SIZE, CANVAS_SIZE,
                          LV_IMG_CF_TRUE_COLOR);
     draw_layer(widget, 0);
+#endif
 
     sys_slist_append(&widgets, &widget->node);
     widget_battery_status_init();
     widget_peripheral_status_init();
+#ifndef CONFIG_BOARD_CORNE_CHOC_PRO_RIGHT
     widget_layer_init();
+#endif
 
     return 0;
 }
