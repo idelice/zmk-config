@@ -4,7 +4,7 @@
 if SHIELD_CORNE_CHOC_PRO_DONGLE
 
 config ZMK_KEYBOARD_NAME
-    default "Corne Choc BT"
+    default "Corne Dongle"
 
 config ZMK_SPLIT
     default y
