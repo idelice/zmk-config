@@ -142,6 +142,12 @@ static void draw_layer(struct zmk_widget_status *widget, uint8_t layer) {
 }
 
 static void set_layer(struct zmk_widget_status *widget, struct layer_status_state state) {
+    /* Redrawing the panel is the expensive part; skip it when nothing changed. */
+    if (widget->layer == state.layer) {
+        return;
+    }
+
+    widget->layer = state.layer;
     draw_layer(widget, state.layer);
 }
 
@@ -182,7 +188,8 @@ int zmk_widget_status_init(struct zmk_widget_status *widget, lv_obj_t *parent) {
     lv_obj_align(widget->layer_canvas, LV_ALIGN_TOP_LEFT, 0, 0);
     lv_canvas_set_buffer(widget->layer_canvas, widget->cbuf_layer, CANVAS_SIZE, CANVAS_SIZE,
                          LV_IMG_CF_TRUE_COLOR);
-    draw_layer(widget, 0);
+    widget->layer = 0xFF;
+    set_layer(widget, (struct layer_status_state){.layer = 0});
 #endif
 
     sys_slist_append(&widgets, &widget->node);

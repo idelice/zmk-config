@@ -21,6 +21,7 @@ LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 
 static uint8_t last_layer = 0xFF;
 static bool resync;
+static int64_t last_resync;
 
 static void lsync_send(uint8_t layer) {
     struct zmk_behavior_binding binding = {
@@ -60,9 +61,16 @@ static int lsync_listener(const zmk_event_t *eh) {
 
     const struct zmk_position_state_changed *ev = as_zmk_position_state_changed(eh);
     if (ev != NULL && ev->source != ZMK_POSITION_STATE_CHANGE_SOURCE_LOCAL) {
-        /* A half that just booted missed the last update; resend on its first key. */
-        resync = true;
-        k_work_schedule(&lsync_work, K_MSEC(200));
+        /*
+         * A half that rebooted missed the last update. Resend at most once every
+         * few seconds so ordinary typing does not keep waking the split link.
+         */
+        int64_t now = k_uptime_get();
+        if (now - last_resync >= 5000) {
+            last_resync = now;
+            resync = true;
+            k_work_schedule(&lsync_work, K_MSEC(200));
+        }
     }
 
     return ZMK_EV_EVENT_BUBBLE;

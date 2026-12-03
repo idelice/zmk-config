@@ -23,6 +23,7 @@ struct zmk_widget_status {
     struct status_state state;
     lv_obj_t *layer_canvas;
     lv_color_t cbuf_layer[CANVAS_SIZE * CANVAS_SIZE];
+    uint8_t layer;
 };
 
 int zmk_widget_status_init(struct zmk_widget_status *widget, lv_obj_t *parent);
