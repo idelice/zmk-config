@@ -6,6 +6,8 @@
  */
 
 #include <zephyr/kernel.h>
+#include <stdio.h>
+
 #include <zephyr/random/random.h>
 
 #include <zephyr/logging/log.h>
@@ -52,6 +54,13 @@ static void draw_top(lv_obj_t *widget, lv_color_t cbuf[], const struct status_st
     // Draw output status
     lv_canvas_draw_text(canvas, 0, 0, CANVAS_SIZE, &label_dsc,
                         state->connected ? LV_SYMBOL_WIFI : LV_SYMBOL_CLOSE);
+
+    // Draw the exact battery level, so drain can be measured
+    char battery_text[6];
+    snprintf(battery_text, sizeof(battery_text), "%u%%", state->battery);
+    lv_draw_label_dsc_t battery_dsc;
+    init_label_dsc(&battery_dsc, LVGL_FOREGROUND, &lv_font_montserrat_14, LV_TEXT_ALIGN_LEFT);
+    lv_canvas_draw_text(canvas, 0, 18, CANVAS_SIZE, &battery_dsc, battery_text);
 
     // Rotate canvas
     rotate_canvas(canvas, cbuf);
