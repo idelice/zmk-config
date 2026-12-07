@@ -37,11 +37,16 @@
         wakeup-source;
     };
 
-    // Node name must match original "EXT_POWER" label to preserve user settings.
-    EXT_POWER {
-        compatible = "zmk,ext-power-generic";
-        control-gpios = <&gpio1 11 GPIO_ACTIVE_HIGH>;
-        init-delay-ms = <50>;
+    // The underglow LEDs are disabled (CONFIG_ZMK_RGB_UNDERGLOW=n). Hold their
+    // power switch off permanently, because dark WS2812 LEDs still draw current.
+    // This replaces the EXT_POWER node, which left the rail on.
+};
+
+&gpio1 {
+    led_power_off {
+        gpio-hog;
+        gpios = <11 GPIO_ACTIVE_HIGH>;
+        output-low;
     };
 };
 
