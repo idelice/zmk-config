@@ -16,9 +16,11 @@ include:
     shield: sharp_mip
     cmake-args: -DCONFIG_ZMK_SPLIT_ROLE_CENTRAL=n -DCONFIG_BT_MAX_PAIRED=2 -DCONFIG_ZMK_STUDIO=n
     artifact-name: corne_choc_pro_bt_left
+  # The right half transmits at +8 dBm because its link to the dongle is the
+  # weaker one. This costs a little battery only while it transmits.
   - board: corne_choc_pro_right
     shield: sharp_mip
-    cmake-args: -DCONFIG_ZMK_SPLIT_ROLE_CENTRAL=n -DCONFIG_BT_MAX_PAIRED=2 -DCONFIG_ZMK_STUDIO=n
+    cmake-args: -DCONFIG_ZMK_SPLIT_ROLE_CENTRAL=n -DCONFIG_BT_MAX_PAIRED=2 -DCONFIG_ZMK_STUDIO=n -DCONFIG_BT_CTLR_TX_PWR_PLUS_8=y
     artifact-name: corne_choc_pro_bt_right
 
   # Same left half, but as the split central, for use without the dongle.
@@ -26,11 +28,12 @@ include:
     shield: sharp_mip
     artifact-name: corne_choc_pro_left_standalone
 
-  # USB dongle: split central with no keys of its own.
+  # USB dongle: split central with no keys of its own. It runs on USB power, so
+  # it transmits at the maximum +8 dBm.
   - board: seeeduino_xiao_ble
     shield: corne_choc_pro_dongle
     snippet: studio-rpc-usb-uart
-    cmake-args: -DCONFIG_ZMK_STUDIO=y -DCONFIG_ZMK_SLEEP=n
+    cmake-args: -DCONFIG_ZMK_STUDIO=y -DCONFIG_ZMK_SLEEP=n -DCONFIG_BT_CTLR_TX_PWR_PLUS_8=y
     artifact-name: corne_choc_pro_dongle
 
   # Recovery images: flash only to wipe settings or recover pairing.
